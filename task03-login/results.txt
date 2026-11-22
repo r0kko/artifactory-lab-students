@@ -1,0 +1,17 @@
+Задание 3. Вход в интерфейс и смена пароля
+
+Откроем локальный стенд в Chromium.
+
+1. Перейдём на /ui/login и войдём под admin. Откроется мастер Onboarding.
+2. Нажмём Get Started, зададим пароль на шаге Reset Admin Password и нажмём Next.
+3. Пропустим Set Base URL, Configure Default Proxy и Create Repositories кнопкой Skip.
+4. На экране Summary проверим подтверждение завершения настройки.
+5. Нажмём Finish и выберем User Menu → Logout. Откроется страница Login - JFrog.
+6. Войдём под admin с новым паролем и пропустим предложение создать репозиторий.
+
+Результат повторного входа
+URL: http://127.0.0.1:8082/ui/packages
+Заголовок страницы: Packages - JFrog
+Пользователь в меню: admin
+В верхней панели: Platform и Administration
+Скриншот главного экрана: artifactory-main.png
