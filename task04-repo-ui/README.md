@@ -1,3 +1,19 @@
+# Создание репозитория myapp-local
+
+## Создание через веб-интерфейс
+
+Откроем `Administration → Repositories`, затем `Create a Repository → Local`. Выберем тип пакетов `Generic`. В поле `Repository Key` введём `myapp-local` и нажмём `Create Local Repository`.
+
+Дождёмся сообщения `myapp-local was created successfully`.
+
+## Проверка в списке
+
+Обновим страницу и отфильтруем список по типу пакетов `Generic`. В строке `myapp-local` увидим тип репозитория `Local`.
+
+![myapp-local в списке репозиториев с выбранным фильтром Generic](myapp-local.png)
+
+<div><hr></div>
+
 # Задание 4. Создание репозитория в интерфейсе
 
 **Что делаем:** создаём свой репозиторий `myapp-local` — «полку», куда

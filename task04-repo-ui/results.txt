@@ -1,0 +1,15 @@
+Задание 4. Создание репозитория в интерфейсе
+
+1. Войдём в Artifactory и откроем Administration → Repositories.
+2. Нажмём Create a Repository и выберем Local.
+3. Выберем тип пакетов Generic и введём myapp-local в поле Repository Key.
+4. Нажмём Create Local Repository. Дождёмся сообщения «myapp-local was created successfully».
+5. Обновим страницу и найдём репозиторий в списке.
+6. В All Repositories применим фильтр Package Type → Generic. В списке видна строка myapp-local с типом Local.
+
+Список репозиториев
+URL: http://127.0.0.1:8082/ui/admin/repositories/
+Repository Key: myapp-local
+Repository Type: Local
+Package Type: Generic
+Скриншот списка: myapp-local.png
