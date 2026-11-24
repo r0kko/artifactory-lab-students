@@ -1,3 +1,34 @@
+# Список репозиториев Artifactory через REST API
+
+## Запрос списка
+
+Запросим список репозиториев через `GET /artifactory/api/repositories` на `127.0.0.1:8081`. Данные для Basic Auth передадим на стандартный ввод `curl` через `--config -`.
+
+```text
+$ curl --config - --basic --noproxy '*' -fsS --connect-timeout 3 --max-time 10 \
+    -w '\nHTTP %{http_code}\n' http://127.0.0.1:8081/artifactory/api/repositories
+[ {
+  "key" : "example-repo-local",
+  "description" : "Example artifactory repository",
+  "type" : "LOCAL",
+  "url" : "http://127.0.0.1:8081/artifactory/example-repo-local",
+  "packageType" : "Generic"
+}, {
+  "key" : "myapp-local",
+  "description" : "",
+  "type" : "LOCAL",
+  "url" : "http://127.0.0.1:8081/artifactory/myapp-local",
+  "packageType" : "Generic"
+} ]
+HTTP 200
+```
+
+## Проверка результата
+
+Найдём `myapp-local` среди двух записей. Код ответа — `HTTP 200`. Значения `LOCAL` и `Generic` совпадают с настройками из интерфейса.
+
+<div><hr></div>
+
 # Задание 5. Список репозиториев через API
 
 **Что делаем:** первый запрос к REST API — проверяем из терминала,
