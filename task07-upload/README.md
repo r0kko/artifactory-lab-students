@@ -1,3 +1,40 @@
+# Публикация артефакта myapp 1.0.0
+
+## Подготовка и загрузка
+
+Скопируем `myapp-1.0.0.tar.gz` из задания 6. Зададим `ARTIFACTORY_PASSWORD` в окружении и запустим `upload.sh`. Скрипт передаст данные для входа на стандартный ввод `curl` и загрузит архив в `myapp-local`.
+
+## Ответ Artifactory
+
+```text
+$ ./upload.sh
+{
+  "repo" : "myapp-local",
+  "path" : "/myapp/1.0.0/myapp-1.0.0.tar.gz",
+  "created" : "2026-11-27T10:26:41.777Z",
+  "createdBy" : "admin",
+  "downloadUri" : "http://127.0.0.1:8081/artifactory/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz",
+  "mimeType" : "application/x-gzip",
+  "size" : "358",
+  "checksums" : {
+    "sha1" : "10e5c0f43a73ad6a099aed6dec03a52dd83a2dce",
+    "md5" : "9d4fde62485a3796eba743713f9d890c",
+    "sha256" : "3705f873cdb68c6cd6ab894c9f57e87d2907b49201dd81e84ebb391d27f9a486"
+  },
+  "originalChecksums" : {
+    "sha256" : "3705f873cdb68c6cd6ab894c9f57e87d2907b49201dd81e84ebb391d27f9a486"
+  },
+  "uri" : "http://127.0.0.1:8081/artifactory/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz"
+}
+HTTP 201
+```
+
+Проверим код `HTTP 201` и размер архива на сервере — 358 байт. Сравним `checksums.sha256` с локальной суммой. Значения совпадают.
+
+Поле `created` содержит время загрузки в UTC. Для сравнения с карточкой в интерфейсе переведём его в МСК. Получим 27 ноября 2026 года, 13:26:41.
+
+<div><hr></div>
+
 # Задание 7. Публикация артефакта
 
 **Что делаем:** загружаем архив в Artifactory готовым скриптом — нужно
