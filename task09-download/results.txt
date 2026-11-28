@@ -1,0 +1,25 @@
+Скачивание артефакта myapp 1.0.0
+
+Передадим настройки Basic Auth на стандартный ввод curl.
+$ curl --config - --basic --noproxy '*' --fail --silent --show-error \
+    --connect-timeout 3 --max-time 30 -O --no-clobber --remove-on-error \
+    --write-out 'HTTP %{http_code}\nDownloaded: %{size_download} bytes\n' \
+    http://127.0.0.1:8081/artifactory/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz
+HTTP 200
+Downloaded: 358 bytes
+
+$ ls -lan myapp-1.0.0.tar.gz
+-rw-r--r--@ 1 501  20  358 Nov 28 19:56 myapp-1.0.0.tar.gz
+
+$ tar -tzf myapp-1.0.0.tar.gz
+./
+./VERSION
+./main.py
+
+$ shasum -a 256 myapp-1.0.0.tar.gz ../task06-build-app/myapp-1.0.0.tar.gz
+3705f873cdb68c6cd6ab894c9f57e87d2907b49201dd81e84ebb391d27f9a486  myapp-1.0.0.tar.gz
+3705f873cdb68c6cd6ab894c9f57e87d2907b49201dd81e84ebb391d27f9a486  ../task06-build-app/myapp-1.0.0.tar.gz
+
+Двоичное сравнение с исходным архивом из задания 6: файлы идентичны.
+SHA-256 из ответа Artifactory при загрузке в задании 7:
+3705f873cdb68c6cd6ab894c9f57e87d2907b49201dd81e84ebb391d27f9a486
