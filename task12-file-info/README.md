@@ -1,3 +1,43 @@
+# Паспорт артефакта myapp 1.0.0
+
+## Запрос паспорта
+
+Запросим паспорт `myapp-1.0.0.tar.gz` через Storage API. Передадим данные для Basic Auth на стандартный ввод `curl`. Получим `HTTP 200` и JSON с метаданными.
+
+```text
+{
+  "repo" : "myapp-local",
+  "path" : "/myapp/1.0.0/myapp-1.0.0.tar.gz",
+  "created" : "2026-11-27T10:26:41.777Z",
+  "createdBy" : "admin",
+  "lastModified" : "2026-11-27T10:26:41.777Z",
+  "modifiedBy" : "admin",
+  "lastUpdated" : "2026-11-27T10:26:41.828Z",
+  "downloadUri" : "http://127.0.0.1:8081/artifactory/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz",
+  "mimeType" : "application/x-gzip",
+  "size" : "358",
+  "checksums" : {
+    "sha1" : "10e5c0f43a73ad6a099aed6dec03a52dd83a2dce",
+    "md5" : "9d4fde62485a3796eba743713f9d890c",
+    "sha256" : "3705f873cdb68c6cd6ab894c9f57e87d2907b49201dd81e84ebb391d27f9a486"
+  },
+  "originalChecksums" : {
+    "sha256" : "3705f873cdb68c6cd6ab894c9f57e87d2907b49201dd81e84ebb391d27f9a486"
+  },
+  "uri" : "http://127.0.0.1:8081/artifactory/api/storage/myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz"
+}
+```
+
+## Поля паспорта
+
+Сверим размер `size` — 358 байт. В `createdBy` указан `admin`, в `created` — время загрузки в UTC. Сравним SHA-1, MD5 и SHA-256 с локальным архивом. Все три суммы совпадают. Ссылку на файл возьмём из `downloadUri`.
+
+## Проверка папки
+
+Обратимся к папке `myapp-local/myapp` через тот же API. В массиве `children` найдём две версии — 1.0.0 и 1.0.1.
+
+<div><hr></div>
+
 # Задание 12. Паспорт артефакта
 
 **Что делаем:** запрашиваем у API всю информацию о файле.
