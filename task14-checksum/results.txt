@@ -1,0 +1,10 @@
+Запустим checked-upload.sh с верной SHA-256.
+HTTP-код: 201
+
+Повторим запрос с неверной SHA-256 из 64 нулей.
+HTTP-код: 409
+Код выхода curl: 22.
+Checksum policy 'LocalRepoChecksumPolicy: CLIENT' rejected the artifact 'myapp-local:myapp/1.0.1-checked/myapp-1.0.1.tar.gz'. Checksums info: ChecksumsInfo{checksums={SHA-1=ChecksumInfo{type=SHA-1, original='null', actual='2d11cb0aeea06d4afcf18daaeb937b81d200a4a9'}, MD5=ChecksumInfo{type=MD5, original='null', actual='ed16c4a88919e471d4947eae89bf429e'}, SHA-256=ChecksumInfo{type=SHA-256, original='0000000000000000000000000000000000000000000000000000000000000000', actual='7cbcf8857cb2f04765779d3e95b2159ca13e9491005ae50989500ea55a2a6a30'}}}
+
+Проверим checksums.sha256 через Storage API до и после отказа.
+7cbcf8857cb2f04765779d3e95b2159ca13e9491005ae50989500ea55a2a6a30
