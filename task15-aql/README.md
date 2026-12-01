@@ -1,3 +1,29 @@
+# Поиск версий myapp запросами AQL
+
+## Поиск по имени
+
+Через POST отправим AQL-запрос с типом `text/plain`. В `myapp-local` выберем файлы, имена которых начинаются с `myapp`. Получим три совпадения.
+
+```text
+items.find({"repo":"myapp-local","type":"file","name":{"$match":"myapp*"}})
+
+myapp/1.0.0/myapp-1.0.0.tar.gz
+myapp/1.0.1/myapp-1.0.1.tar.gz
+myapp/1.0.1-checked/myapp-1.0.1.tar.gz
+```
+
+## Поиск по пути
+
+Вместо имени зададим префикс пути `myapp/1.0.0`. В результате останется один файл.
+
+```text
+items.find({"repo":"myapp-local","type":"file","path":{"$match":"myapp/1.0.0*"}})
+
+myapp/1.0.0/myapp-1.0.0.tar.gz
+```
+
+<div><hr></div>
+
 # Задание 15. Поиск по хранилищу (AQL)
 
 **Что делаем:** ищем артефакты запросом на языке AQL — как в SQL,
