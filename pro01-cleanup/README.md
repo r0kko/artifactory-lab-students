@@ -1,3 +1,58 @@
+# Хранение двух последних версий myapp
+
+## Подготовка и очистка
+
+Публикуем пять учебных версий в отдельном репозитории `myapp-retention-local`. Получаем список папок версий, сортируем через `sort -V` и передаём DELETE для трёх ранних версий.
+
+```text
+Найдено версий: 5, оставляем последние 2
+Удалено: 1.0.0
+Удалено: 1.0.1
+Удалено: 1.0.2
+```
+
+## Проверка
+
+Повторно запрашиваем список. В репозитории остаются версии 1.0.3 и 1.0.4. Запускаем скрипт ещё раз и убеждаемся, что новых удалений нет.
+
+```text
+До: 1.0.0, 1.0.1, 1.0.2, 1.0.3, 1.0.4
+После: 1.0.3, 1.0.4
+```
+
+## Скрипт cleanup.sh
+
+Запускаем скрипт с параметрами учебного стенда.
+
+```text
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/../scripts/artifactory.sh"
+repo="myapp-retention-local"
+keep=2
+
+versions=$(art_curl --fail "$ARTIFACTORY_URL/api/storage/$repo/myapp/" |
+  jq -r '.children[] | select(.folder and (.uri | test("^/[0-9]+\\.[0-9]+\\.[0-9]+$"))) | .uri[1:]' |
+  sort -V)
+
+if [[ -z "$versions" ]]; then
+  printf 'Нет версий для очистки.\n'
+  exit 0
+fi
+
+total=$(printf '%s\n' "$versions" | wc -l | tr -d ' ')
+printf 'Найдено версий: %s, оставляем последние %s\n' "$total" "$keep"
+(( total > keep )) || exit 0
+
+while IFS= read -r version; do
+  art_curl --fail --request DELETE --output /dev/null \
+    "$ARTIFACTORY_URL/$repo/myapp/$version/"
+  printf 'Удалено: %s\n' "$version"
+done < <(printf '%s\n' "$versions" | head -n "$((total - keep))")
+```
+<div><hr></div>
+
 # Pro 1. Retention: чистка старых версий
 
 **Что делаем:** скрипт, который оставляет только 2 последние версии myapp,
