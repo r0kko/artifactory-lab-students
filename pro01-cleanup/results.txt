@@ -1,0 +1,43 @@
+$ ./cleanup.sh
+Найдено версий: 5, оставляем последние 2
+Удалено: 1.0.0
+Удалено: 1.0.1
+Удалено: 1.0.2
+
+До: 1.0.0, 1.0.1, 1.0.2, 1.0.3, 1.0.4
+После: 1.0.3, 1.0.4
+
+$ ./cleanup.sh
+Найдено версий: 2, оставляем последние 2
+
+Проверим версию 1.0.0 в myapp-local. Артефакт доступен.
+
+Повторная проверка в отдельном учебном репозитории
+$ cd pro01-cleanup
+$ source ../scripts/artifactory.sh
+$ art_curl --fail "$ARTIFACTORY_URL/api/storage/myapp-retention-local/myapp/" | grep uri
+    "uri" : "/1.0.0",
+    "uri" : "/1.0.1",
+    "uri" : "/1.0.2",
+    "uri" : "/1.0.3",
+    "uri" : "/1.0.4",
+  "uri" : "http://127.0.0.1:38881/artifactory/api/storage/myapp-retention-local/myapp"
+
+$ ./cleanup.sh
+Найдено версий: 5, оставляем последние 2
+Удалено: 1.0.0
+Удалено: 1.0.1
+Удалено: 1.0.2
+
+$ art_curl --fail "$ARTIFACTORY_URL/api/storage/myapp-retention-local/myapp/" | grep uri
+    "uri" : "/1.0.3",
+    "uri" : "/1.0.4",
+  "uri" : "http://127.0.0.1:38881/artifactory/api/storage/myapp-retention-local/myapp"
+
+$ ./cleanup.sh
+Найдено версий: 2, оставляем последние 2
+
+$ art_curl --fail "$ARTIFACTORY_URL/api/storage/myapp-retention-local/myapp/" | grep uri
+    "uri" : "/1.0.3",
+    "uri" : "/1.0.4",
+  "uri" : "http://127.0.0.1:38881/artifactory/api/storage/myapp-retention-local/myapp"
