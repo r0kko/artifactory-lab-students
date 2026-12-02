@@ -1,3 +1,62 @@
+# Хранение двух последних версий myapp
+
+## Подготовка и очистка
+
+В отдельном репозитории `myapp-retention-local` разместим версии от `1.0.0` до `1.0.4`. Отсортируем номера командой `sort -V` и удалим три самые ранние версии через DELETE.
+
+```text
+Найдено версий: 5, оставляем последние 2
+Удалено: 1.0.0
+Удалено: 1.0.1
+Удалено: 1.0.2
+```
+
+## Проверка
+
+В каталоге `pro01-cleanup` зададим `ARTIFACTORY_URL` и `ARTIFACTORY_PASSWORD` в окружении. Запросим папку `myapp` через Storage API. Из ответа выберем строки с `uri`. Повторим очистку и убедимся, что список остался прежним.
+
+```text
+source ../scripts/artifactory.sh
+art_curl --fail "$ARTIFACTORY_URL/api/storage/myapp-retention-local/myapp/" | grep uri
+    "uri" : "/1.0.3",
+    "uri" : "/1.0.4",
+  "uri" : "http://127.0.0.1:38881/artifactory/api/storage/myapp-retention-local/myapp"
+```
+
+## Скрипт cleanup.sh
+
+Число удаляемых папок вычислим как `total - keep`. Если версий две или меньше, завершим скрипт до первого DELETE.
+
+```text
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/../scripts/artifactory.sh"
+repo="myapp-retention-local"
+keep=2
+
+versions=$(art_curl --fail "$ARTIFACTORY_URL/api/storage/$repo/myapp/" |
+  jq -r '.children[] | select(.folder and (.uri | test("^/[0-9]+\\.[0-9]+\\.[0-9]+$"))) | .uri[1:]' |
+  sort -V)
+
+if [[ -z "$versions" ]]; then
+  printf 'Нет версий для очистки.\n'
+  exit 0
+fi
+
+total=$(printf '%s\n' "$versions" | wc -l | tr -d ' ')
+printf 'Найдено версий: %s, оставляем последние %s\n' "$total" "$keep"
+(( total > keep )) || exit 0
+
+while IFS= read -r version; do
+  art_curl --fail --request DELETE --output /dev/null \
+    "$ARTIFACTORY_URL/$repo/myapp/$version/"
+  printf 'Удалено: %s\n' "$version"
+done < <(printf '%s\n' "$versions" | head -n "$((total - keep))")
+```
+
+<div><hr></div>
+
 # Pro 1. Retention: чистка старых версий
 
 **Что делаем:** скрипт, который оставляет только 2 последние версии myapp,
