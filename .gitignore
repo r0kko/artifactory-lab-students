@@ -2,3 +2,4 @@
 myapp/
 deploy/
 *.tar.gz
+!/pro02-publish/myapp/
