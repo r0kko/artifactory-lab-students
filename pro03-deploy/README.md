@@ -1,3 +1,54 @@
+# Развёртывание последней версии myapp
+
+## Первый запуск
+
+Получим список папок через Storage API. Оставим номера версий, отсортируем их командой `sort -V` и выберем последний. Скачаем архив и перед распаковкой проверим файл `VERSION`.
+
+```text
+Последняя версия: 1.1.0
+Развёрнута версия: 1.1.0
+```
+
+## После публикации
+
+Опубликуем версию `1.2.0` через `publish.sh` и повторим запуск `deploy.sh`. Проверим номер развёрнутой версии и запустим `main.py` из каталога развёртывания.
+
+```text
+Последняя версия: 1.2.0
+Развёрнута версия: 1.2.0
+hello from myapp v1.2.0
+```
+
+## Скрипт deploy.sh
+
+По умолчанию распакуем файлы в `deploy/`. Для другого каталога передадим его путь первым аргументом.
+
+```text
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/../scripts/artifactory.sh"
+deploy_dir="${1:-deploy}"
+repository="$ARTIFACTORY_URL/myapp-local/myapp"
+
+latest=$(art_curl --fail "$ARTIFACTORY_URL/api/storage/myapp-local/myapp/" |
+  jq -r '.children[] | select(.folder and (.uri | test("^/[0-9]+\\.[0-9]+\\.[0-9]+$"))) | .uri[1:]' |
+  sort -V | tail -n 1)
+[[ -n "$latest" ]] || { printf 'Релизы не найдены.\n' >&2; exit 1; }
+
+printf 'Последняя версия: %s\n' "$latest"
+archive=$(mktemp)
+trap 'rm -f -- "$archive"' EXIT
+art_curl --fail --output "$archive" "$repository/$latest/myapp-$latest.tar.gz"
+[[ "$(tar -xOzf "$archive" ./VERSION)" == "$latest" ]] ||
+  { printf 'Версия в архиве не совпадает с версией в репозитории.\n' >&2; exit 1; }
+mkdir -p "$deploy_dir"
+tar -xzf "$archive" -C "$deploy_dir" ./VERSION ./main.py
+printf 'Развёрнута версия: %s\n' "$(cat "$deploy_dir/VERSION")"
+```
+
+<div><hr></div>
+
 # Pro 3. deploy.sh — скрипт деплоя
 
 **Что делаем:** вторую половину пайплайна. Сервер сам находит в Artifactory
