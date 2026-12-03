@@ -1,26 +1,21 @@
 #!/usr/bin/env bash
-# deploy.sh — находит последнюю версию myapp и распаковывает в deploy/
 set -euo pipefail
 
-PASSWORD="____"   # ВПИШИТЕ пароль
-REPO="myapp-local"
-ART_URL="http://localhost:8081/artifactory"
+source "$(dirname "$0")/../scripts/artifactory.sh"
+deploy_dir="${1:-deploy}"
+repository="$ARTIFACTORY_URL/myapp-local/myapp"
 
-versions=$(curl -fsS -u "admin:$PASSWORD" "$ART_URL/api/storage/$REPO/myapp/" \
-  | grep -o '"uri" : "/[^"]*"' \
-  | sed 's#"uri" : "/##; s#"##' \
-  | sort -V)
+latest=$(art_curl --fail "$ARTIFACTORY_URL/api/storage/myapp-local/myapp/" |
+  jq -r '.children[] | select(.folder and (.uri | test("^/[0-9]+\\.[0-9]+\\.[0-9]+$"))) | .uri[1:]' |
+  sort -V | tail -n 1)
+[[ -n "$latest" ]] || { printf 'Релизы не найдены.\n' >&2; exit 1; }
 
-# 1. ВПИШИТЕ: как взять последнюю строку списка:
-latest=$(echo "$versions" | ____)
-echo "Последняя версия: $latest"
-
-file="myapp-$latest.tar.gz"
-curl -fsS -u "admin:$PASSWORD" -o "/tmp/$file" \
-  "$ART_URL/$REPO/myapp/$latest/$file"
-
-rm -rf deploy && mkdir deploy
-# 2. ВПИШИТЕ команду распаковки /tmp/$file в каталог deploy:
-____
-
-echo "Развёрнута версия: $(cat deploy/VERSION)"
+printf 'Последняя версия: %s\n' "$latest"
+archive=$(mktemp)
+trap 'rm -f -- "$archive"' EXIT
+art_curl --fail --output "$archive" "$repository/$latest/myapp-$latest.tar.gz"
+[[ "$(tar -xOzf "$archive" ./VERSION)" == "$latest" ]] ||
+  { printf 'Версия в архиве не совпадает с версией в репозитории.\n' >&2; exit 1; }
+mkdir -p "$deploy_dir"
+tar -xzf "$archive" -C "$deploy_dir" ./VERSION ./main.py
+printf 'Развёрнута версия: %s\n' "$(cat "$deploy_dir/VERSION")"
