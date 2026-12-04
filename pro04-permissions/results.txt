@@ -1,0 +1,9 @@
+Создаём developer и разрешение myapp-dev в интерфейсе.
+Права: Read, Deploy/Cache.
+Путь проверки: /myapp-local/developer-test/test.txt.
+
+developer PUT       HTTP 201
+developer GET       HTTP 200
+developer DELETE    HTTP 403
+admin     DELETE    HTTP 204
+admin     GET       HTTP 404
