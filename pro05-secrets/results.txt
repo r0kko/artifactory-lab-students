@@ -1,0 +1,31 @@
+: "${ARTIFACTORY_PASSWORD:?Задайте ARTIFACTORY_PASSWORD}"
+
+$ env -u ARTIFACTORY_PASSWORD ./pro02-publish/publish.sh 1.3.0
+./pro02-publish/publish.sh: line 7: ARTIFACTORY_PASSWORD: Задайте ARTIFACTORY_PASSWORD
+Код выхода: 1.
+
+Передадим ARTIFACTORY_PASSWORD через окружение.
+$ ./pro02-publish/publish.sh 1.3.0 <каталог исходников>
+Опубликовано: myapp-local/myapp/1.3.0/myapp-1.3.0.tar.gz (HTTP 201)
+SHA-256: 74ddbf8bcba79628b073c8aaa7538acc0505bbfae459b15b5ca7619ee19de8c1
+
+Создадим .netrc во временном домашнем каталоге с правами 600.
+GET /api/repositories без параметров входа: HTTP 401.
+
+$ curl -n http://127.0.0.1:28081/artifactory/api/repositories
+HTTP 200
+[ {
+  "key" : "example-repo-local",
+  "description" : "Example artifactory repository",
+  "type" : "LOCAL",
+  "url" : "http://127.0.0.1:28081/artifactory/example-repo-local",
+  "packageType" : "Generic"
+}, {
+  "key" : "myapp-local",
+  "description" : "",
+  "type" : "LOCAL",
+  "url" : "http://127.0.0.1:28081/artifactory/myapp-local",
+  "packageType" : "Generic"
+} ]
+
+В CI передадим переменную из хранилища секретов на время задания.
