@@ -1,0 +1,21 @@
+Тип: Maven Remote.
+Ключ: maven-central.
+Источник: https://repo1.maven.org/maven2/
+
+Запрашиваем метаданные файла в кэше перед загрузкой.
+GET /api/storage/maven-central-cache/junit/junit/4.13.2/junit-4.13.2.jar
+HTTP 404
+
+Параметры входа передаём curl через стандартный ввод.
+Дважды запрашиваем junit/junit/4.13.2/junit-4.13.2.jar через maven-central.
+Время берём из time_total команды curl.
+Первая загрузка: 2.605871 с, HTTP 200
+Повторная:      0.006312 с, HTTP 200
+Размер:         384581 байт
+
+Запрашиваем метаданные в кэше после первой загрузки.
+HTTP 200
+Хранилище: maven-central-cache
+SHA-256: 8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3
+
+Сравниваем скачанные файлы. Содержимое совпадает.

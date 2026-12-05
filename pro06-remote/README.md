@@ -1,3 +1,32 @@
+# Maven Central через кэш Artifactory
+
+## Настройка remote
+
+Создаём в интерфейсе Maven remote-репозиторий `maven-central`, указываем `https://repo1.maven.org/maven2/`. Затем дважды запрашиваем `junit-4.13.2.jar`.
+
+```text
+Первая загрузка: 2.605871 с, HTTP 200
+Повторная:      0.006312 с, HTTP 200
+Размер:         384581 байт
+```
+
+## Как проверяем кэш
+
+До первого GET Storage API для `maven-central-cache` возвращает 404. После первого GET получаем 200 из Storage API, сверяем размер и SHA-256. Скачанные файлы совпадают побайтно.
+
+```text
+8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3
+```
+
+## Remote и Local
+
+В `local` публикуем собственные файлы. Через `remote` запрашиваем файлы внешнего реестра, а Artifactory сохраняет загруженные файлы в локальном кэше.
+
+## JUnit 4.13.2 в дереве кэша Artifactory
+
+![JUnit 4.13.2 в дереве кэша Artifactory](maven-cache.png)
+<div><hr></div>
+
 # Pro 6. Remote-репозиторий: кэш для внешнего мира
 
 **Что делаем:** подключаем Maven Central через Artifactory и смотрим,
