@@ -4,6 +4,8 @@ set -euo pipefail
 task_dir=$(cd "$(dirname "$0")" && pwd)
 source "$task_dir/../scripts/artifactory.sh"
 
+: "${ARTIFACTORY_PASSWORD:?Задайте ARTIFACTORY_PASSWORD}"
+
 version="${1:?Использование: ./publish.sh <версия> [каталог myapp]}"
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { printf 'Неверная версия.\n' >&2; exit 1; }
 source_dir="${2:-$task_dir/../task11-new-version/myapp}"
