@@ -1,0 +1,25 @@
+Создадим в интерфейсе myapp-all типа Virtual / Maven.
+Включим myapp-maven-local (Local / Maven) и maven-central (Remote / Maven).
+
+Передадим тестовые POM и JAR в myapp-maven-local. Для обоих PUT получим HTTP 201.
+Координаты тестового артефакта: org.example.ipr.lab:ipr-virtual-demo:1.0.0.
+
+Запросим файлы через http://127.0.0.1:28081/artifactory/myapp-all.
+GET /myapp-all/junit/junit/4.13.2/junit-4.13.2.jar
+HTTP 200. Размер 384581 байт.
+SHA-256: 8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3
+Ответ побайтно совпадает с содержимым maven-central-cache.
+Запрос того же пути к myapp-maven-local: HTTP 404.
+
+GET /myapp-all/org/example/ipr/lab/ipr-virtual-demo/1.0.0/ipr-virtual-demo-1.0.0.jar
+HTTP 200. Размер 291 байт.
+SHA-256: 91cb45b811c484c252b429697c7bd7806ff766df1f3c19630c80a0fe3c436037
+Ответ побайтно совпадает с содержимым myapp-maven-local.
+GET /myapp-all/org/example/ipr/lab/ipr-virtual-demo/1.0.0/ipr-virtual-demo-1.0.0.pom
+HTTP 200.
+
+Для фиксированного пути Artifactory ищет сначала в локальных репозиториях,
+затем в удалённых кэшах, затем во внешних репозиториях.
+Исключим внутренние Maven groupId из внешнего поиска и зафиксируем версии зависимостей.
+
+Справка: https://docs.jfrog.com/artifactory/docs/virtual-repositories
