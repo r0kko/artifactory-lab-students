@@ -1,3 +1,28 @@
+# Один адрес для локальных и внешних Maven-артефактов
+
+## Настройка
+
+Создадим виртуальный Maven-репозиторий `myapp-all`. Включим в него `myapp-maven-local` и `maven-central`. Загрузим POM и JAR для `org.example.ipr.lab:ipr-virtual-demo:1.0.0` в локальный репозиторий. Оба PUT вернут HTTP 201.
+
+## Проверка
+
+Запросим через `myapp-all` два JAR и сверим SHA-256. JUnit совпадает с файлом в кэше Maven Central, тестовый JAR — с локальным файлом. Для обоих JAR и тестового POM получим HTTP 200.
+
+```text
+GET /myapp-all/junit/junit/4.13.2/junit-4.13.2.jar   -> HTTP 200
+http://127.0.0.1:28081/artifactory/myapp-all
+```
+
+## Приоритет и безопасность
+
+При совпадении полного пути приоритет у локального файла. Затем Artifactory проверяет удалённые кэши и внешние источники. Для защиты от подмены зависимостей ограничим внешний поиск по внутренним `groupId` и зафиксируем версии.
+
+## Состав myapp-all в Artifactory
+
+![Состав myapp-all в Artifactory](virtual-repositories.png)
+
+<div><hr></div>
+
 # Pro 7. Virtual-репозиторий: один URL поверх всего
 
 **Что делаем:** объединяем local и remote под одним адресом.
