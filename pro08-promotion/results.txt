@@ -1,0 +1,16 @@
+В интерфейсе создадим myapp-dev-local и myapp-prod-local. Тип обоих репозиториев — Local / Generic.
+Подготовим main.py и VERSION, затем создадим архив myapp-1.2.0.tar.gz.
+
+PUT /myapp-dev-local/myapp/1.2.0/myapp-1.2.0.tar.gz
+HTTP 201
+GET /myapp-dev-local/myapp/1.2.0/myapp-1.2.0.tar.gz
+HTTP 200
+PUT /myapp-prod-local/myapp/1.2.0/myapp-1.2.0.tar.gz
+HTTP 201. В prod передадим файл, скачанный из dev.
+GET /myapp-prod-local/myapp/1.2.0/myapp-1.2.0.tar.gz
+HTTP 200
+
+myapp-dev-local  SHA-256: 91b4665c40f84efe864e90da4f0cc5d932968325de2b7b0e4499d4ca2cc782df
+myapp-prod-local SHA-256: 91b4665c40f84efe864e90da4f0cc5d932968325de2b7b0e4499d4ca2cc782df
+Скачанные архивы совпадают побайтно, размер 428 байт.
+Проверим VERSION внутри архива. Версия 1.2.0.
