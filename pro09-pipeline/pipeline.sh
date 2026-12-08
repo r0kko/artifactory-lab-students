@@ -1,24 +1,27 @@
 #!/usr/bin/env bash
-# pipeline.sh — мини-CI/CD: публикация → деплой → проверка
-# Использование: ./pipeline.sh <версия>
 set -euo pipefail
 
-VERSION="${1:?Использование: ./pipeline.sh <версия>}"
+task_dir=$(cd "$(dirname "$0")" && pwd)
+publish_dir="$task_dir/../pro02-publish"
+deploy_dir="$task_dir/../pro03-deploy"
+version="${1:?Использование: ./pipeline.sh <версия>}"
 
-echo "=== Этап 1: публикация $VERSION ==="
-# 1. ВПИШИТЕ вызов скрипта публикации из pro02 с передачей версии:
-____
+printf '=== Этап 1: публикация %s ===\n' "$version"
+if [[ ! -f "$publish_dir/myapp/VERSION" || ! -f "$publish_dir/myapp/main.py" ||
+      "$(< "$publish_dir/myapp/VERSION")" != "$version" ]]; then
+  printf 'Ошибка публикации: исходники версии %s не найдены в pro02-publish/myapp.\n' "$version" >&2
+  exit 1
+fi
+"$publish_dir/publish.sh" "$version" "$publish_dir/myapp"
 
-echo "=== Этап 2: деплой ==="
-# 2. ВПИШИТЕ вызов скрипта деплоя из pro03:
-____
+printf '=== Этап 2: деплой ===\n'
+"$deploy_dir/deploy.sh" "$deploy_dir/deploy"
 
-echo "=== Этап 3: проверка ==="
-ACTUAL=$(cat ../pro03-deploy/deploy/VERSION)
-# 3. ВПИШИТЕ условие: развёрнутая версия должна равняться запрошенной:
-if ____; then
-  echo "OK: в продуктиве версия $ACTUAL"
+printf '=== Этап 3: проверка ===\n'
+actual=$(cat "$deploy_dir/deploy/VERSION")
+if [[ "$actual" == "$version" ]]; then
+  printf 'OK: в продуктиве версия %s\n' "$actual"
 else
-  echo "ПРОВАЛ: просили $VERSION, а развернулась $ACTUAL" >&2
+  printf 'ПРОВАЛ: просили %s, а развернулась %s\n' "$version" "$actual" >&2
   exit 1
 fi

@@ -17,7 +17,8 @@ cp "$source_dir/main.py" "$tmp/myapp/"
 printf '%s\n' "$version" > "$tmp/myapp/VERSION"
 file="myapp-$version.tar.gz"
 COPYFILE_DISABLE=1 tar -czf "$tmp/$file" -C "$tmp/myapp" .
-url="$ARTIFACTORY_URL/myapp-local/myapp/$version/$file"
+repository="${ARTIFACTORY_REPOSITORY:-myapp-local}"
+url="$ARTIFACTORY_URL/$repository/myapp/$version/$file"
 code=$(art_curl --output /dev/null --write-out '%{http_code}' --upload-file "$tmp/$file" "$url")
 if [[ "$code" != 201 ]]; then
   printf 'Ошибка публикации: HTTP %s\n' "$code" >&2
@@ -29,5 +30,5 @@ if ! cmp -s "$tmp/$file" "$tmp/download.tar.gz"; then
   printf 'Ошибка сверки: загруженный и скачанный архивы различаются.\n' >&2
   exit 1
 fi
-printf 'Опубликовано: myapp-local/myapp/%s/%s (HTTP %s)\n' "$version" "$file" "$code"
+printf 'Опубликовано: %s/myapp/%s/%s (HTTP %s)\n' "$repository" "$version" "$file" "$code"
 printf 'SHA-256: %s\n' "$(shasum -a 256 "$tmp/$file" | cut -d' ' -f1)"
