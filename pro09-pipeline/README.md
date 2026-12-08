@@ -1,3 +1,55 @@
+# Публикация, развёртывание и проверка версии
+
+## Запуск pipeline.sh
+
+Передадим версию в `publish.sh`, вызовем `deploy.sh` и сравним `deploy/VERSION` с исходным аргументом. Для проверки выберем `myapp-dev-local`. Версия 1.3.0 уже есть в `myapp-local`. Добавим выбор репозитория через `ARTIFACTORY_REPOSITORY` в оба скрипта.
+
+```text
+#!/usr/bin/env bash
+set -euo pipefail
+
+task_dir=$(cd "$(dirname "$0")" && pwd)
+publish_dir="$task_dir/../pro02-publish"
+deploy_dir="$task_dir/../pro03-deploy"
+version="${1:?Использование: ./pipeline.sh <версия>}"
+
+printf '=== Этап 1: публикация %s ===\n' "$version"
+if [[ ! -f "$publish_dir/myapp/VERSION" || ! -f "$publish_dir/myapp/main.py" ||
+      "$(< "$publish_dir/myapp/VERSION")" != "$version" ]]; then
+  printf 'Ошибка публикации: исходники версии %s не найдены в pro02-publish/myapp.\n' "$version" >&2
+  exit 1
+fi
+"$publish_dir/publish.sh" "$version" "$publish_dir/myapp"
+
+printf '=== Этап 2: деплой ===\n'
+"$deploy_dir/deploy.sh" "$deploy_dir/deploy"
+
+printf '=== Этап 3: проверка ===\n'
+actual=$(cat "$deploy_dir/deploy/VERSION")
+if [[ "$actual" == "$version" ]]; then
+  printf 'OK: в продуктиве версия %s\n' "$actual"
+else
+  printf 'ПРОВАЛ: просили %s, а развернулась %s\n' "$version" "$actual" >&2
+  exit 1
+fi
+```
+
+## Результат
+
+Проверим оба исхода. Версия 1.3.0 проходит все этапы. Для 9.9.9 исходников нет, поэтому скрипт завершится до загрузки с кодом 1. В каталоге развёртывания останется 1.3.0.
+
+```text
+=== Этап 1: публикация 1.3.0 ===
+Опубликовано: myapp-dev-local/myapp/1.3.0/myapp-1.3.0.tar.gz (HTTP 201)
+=== Этап 2: деплой ===
+Последняя версия: 1.3.0
+Развёрнута версия: 1.3.0
+=== Этап 3: проверка ===
+OK: в продуктиве версия 1.3.0
+```
+
+<div><hr></div>
+
 # Pro 9. pipeline.sh — собираем мини-CI/CD
 
 **Что делаем:** склеиваем свои скрипты из pro02 и pro03 в один пайплайн:
