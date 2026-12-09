@@ -1,0 +1,10 @@
+Проверим pro10-ci/publish.yml через actionlint. Код выхода 0.
+Для запуска в GitHub Actions перенесём publish.yml в .github/workflows/
+и зададим ART_URL, ART_USER и ART_PASSWORD в Secrets.
+В этом прогоне выполним команды workflow на локальном Artifactory.
+Тестовый GITHUB_RUN_NUMBER=90109
+Опубликовано, код 201
+Артефакт: myapp-local/myapp/90109/myapp-90109.tar.gz
+SHA-256: b59579441f7833c16ad8e980312e12dccd546498ee195a4741bb44b98790c763
+Скачанный архив совпадает с файлом сборки. Внутри VERSION=90109.
+Внешний раннер GitHub Actions в этом прогоне не использовался.
